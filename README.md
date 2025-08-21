@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PROPPIE MVP - Property Maintenance Management
+
+A simplified property maintenance management system built with Next.js and Supabase.
+
+## Features
+
+- **Text-based maintenance requests**: Residents can submit tickets with description and apartment area
+- **Apartment area dropdown**: Kitchen, Bathroom, Living Room, Bedroom, Balcony/Patio, Hallway, Other
+- **Status tracking**: Open → In Progress → Completed
+- **Role-based dashboards**: Different views for residents and managers
+- **Real-time updates**: Tickets update immediately when status changes
+
+## Tech Stack
+
+- **Frontend**: Next.js 14 with TypeScript and Tailwind CSS
+- **Backend**: Supabase (PostgreSQL + Auth + Real-time)
+- **Deployment**: Vercel (frontend) + Supabase (backend)
 
 ## Getting Started
 
-First, run the development server:
+### 1. Set up Supabase
+
+1. Create a new Supabase project at [supabase.com](https://supabase.com)
+2. Copy your project URL and anon key
+3. Update `.env.local` with your Supabase credentials
+4. Run the SQL schema from `database-schema.sql` in your Supabase SQL editor
+
+### 2. Install and run locally
 
 ```bash
+cd proppie-mvp
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to view the app.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. Database Schema
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The MVP uses 3 simple tables:
 
-## Learn More
+- **users**: Residents and managers
+- **properties**: Property information
+- **tickets**: Maintenance requests with status tracking
 
-To learn more about Next.js, take a look at the following resources:
+### 4. Demo Mode
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The app currently runs in demo mode with mock users. Click "Switch to Manager/Resident" to test both roles:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Resident view**: Submit new tickets and view your requests
+- **Manager view**: See all tickets and update their status
 
-## Deploy on Vercel
+## Deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. **Deploy frontend to Vercel**:
+   ```bash
+   npx vercel
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+2. **Set environment variables** in Vercel dashboard:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+
+## Next Steps
+
+- Add real user authentication
+- Add email notifications
+- Add photo uploads for maintenance requests
+- Add multi-property support
+- Add maintenance staff role
