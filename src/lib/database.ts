@@ -1,8 +1,15 @@
 import { supabase } from './supabase'
+import { validateAuth, canAccessProperty, canAccessUnit, canAccessTicket, validateInput, validateEmail, validatePhone } from './auth'
 import type { User, Property, Unit, Ticket, TicketCategory } from '@/types'
 
 // User profile management
 export async function getUserProfile(userId: string) {
+  const { user, error: authError } = await validateAuth()
+  if (authError || !user) throw new Error('Unauthorized')
+  
+  // Users can only access their own profile
+  if (user.id !== userId) throw new Error('Access denied')
+
   const { data, error } = await supabase
     .from('users')
     .select('*')
@@ -20,15 +27,35 @@ export async function createUserProfile(userId: string, profileData: {
   phone?: string
   email: string
 }) {
+  // Validate inputs
+  const firstNameValidation = validateInput(profileData.first_name, 100)
+  if (!firstNameValidation.isValid) throw new Error(firstNameValidation.error)
+  
+  const lastNameValidation = validateInput(profileData.last_name, 100)
+  if (!lastNameValidation.isValid) throw new Error(lastNameValidation.error)
+  
+  const emailValidation = validateEmail(profileData.email)
+  if (!emailValidation.isValid) throw new Error(emailValidation.error)
+  
+  if (profileData.phone) {
+    const phoneValidation = validatePhone(profileData.phone)
+    if (!phoneValidation.isValid) throw new Error(phoneValidation.error)
+  }
+  
+  // Validate role
+  if (!['tenant', 'property_manager'].includes(profileData.role)) {
+    throw new Error('Invalid role')
+  }
+
   const { data, error } = await supabase
     .from('users')
     .insert({
       id: userId,
-      email: profileData.email,
-      first_name: profileData.first_name,
-      last_name: profileData.last_name,
+      email: profileData.email.trim(),
+      first_name: profileData.first_name.trim(),
+      last_name: profileData.last_name.trim(),
       role: profileData.role,
-      phone: profileData.phone,
+      phone: profileData.phone?.trim(),
       password_hash: 'supabase_auth' // Supabase handles auth separately
     })
     .select()

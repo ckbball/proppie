@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
+import { validateInput } from '@/lib/auth'
 import { PRIORITY_LEVELS, TICKET_STATUSES, type Priority, type TicketStatus } from '@/types'
 
 interface TicketFormProps {
@@ -47,8 +48,26 @@ export default function TicketForm({ onTicketCreated, userId, propertyId }: Tick
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     
-    if (!title.trim() || !description.trim() || !categoryId) {
-      alert('Please fill in all required fields')
+    // Validate inputs
+    const titleValidation = validateInput(title, 255)
+    if (!titleValidation.isValid) {
+      alert(`Title error: ${titleValidation.error}`)
+      return
+    }
+    
+    const descriptionValidation = validateInput(description, 2000)
+    if (!descriptionValidation.isValid) {
+      alert(`Description error: ${descriptionValidation.error}`)
+      return
+    }
+    
+    if (!categoryId) {
+      alert('Please select a category')
+      return
+    }
+    
+    if (!PRIORITY_LEVELS.includes(priority)) {
+      alert('Invalid priority level')
       return
     }
 
